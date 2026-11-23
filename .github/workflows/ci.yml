@@ -1,4 +1,4 @@
-name: Analyze and validate libRegRsp virion
+name: Analyze and validate ResourcePackManager virion
 
 on:
   push:
@@ -14,7 +14,7 @@ jobs:
   validate:
     runs-on: ubuntu-24.04
     steps:
-      - name: Check out libRegRsp
+      - name: Check out ResourcePackManager
         uses: actions/checkout@v7.0.1
 
       - name: Check out Axolotl-PM PHP setup helper

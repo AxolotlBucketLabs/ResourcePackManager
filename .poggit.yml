@@ -1,9 +1,9 @@
---- # Poggit-CI Manifest. Open the CI at https://poggit.pmmp.io/ci/NhanAZ/libRegRsp
+--- # Poggit-CI Manifest. Open the CI at https://poggit.pmmp.io/ci/AxolotlBucketLabs/ResourcePackManager
 build-by-default: true
 branches:
 - master
 projects:
-  libRegRsp:
+  ResourcePackManager:
     path: ""
     model: virion
     type: library

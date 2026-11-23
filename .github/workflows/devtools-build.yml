@@ -1,4 +1,4 @@
-name: Build libRegRsp virion PHAR with DevTools
+name: Build ResourcePackManager virion PHAR with DevTools
 on:
   push:
   pull_request:
@@ -15,5 +15,5 @@ jobs:
       phpstan: off
       php-version: '8.4'
       pm-version-major: '5'
-      artifact-name: libRegRsp-virion-${{ github.sha }}
+      artifact-name: ResourcePackManager-virion-${{ github.sha }}
 

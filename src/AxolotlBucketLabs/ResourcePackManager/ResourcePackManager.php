@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace NhanAZ\libRegRsp;
+namespace AxolotlBucketLabs\ResourcePackManager;
 
 use pocketmine\plugin\PluginBase;
 use pocketmine\resourcepacks\ZippedResourcePack;
@@ -27,7 +27,7 @@ use function strpbrk;
 use function preg_match;
 use const DIRECTORY_SEPARATOR;
 
-final class libRegRsp {
+final class ResourcePackManager {
     /** @var WeakMap<PluginBase, array<string, true>>|null */
     private static ?WeakMap $registeredPaths = null;
 
@@ -41,7 +41,7 @@ final class libRegRsp {
         $packFolder ??= $plugin->getName();
         $zipFileName ??= $plugin->getName();
         if ($zipFileName === '' || $zipFileName === '.' || $zipFileName === '..' || basename($zipFileName) !== $zipFileName || strpbrk($zipFileName, '<>:"/\\|?*') !== false || preg_match('/[\x00-\x1f]/', $zipFileName) === 1) {
-            $plugin->getLogger()->critical('[libRegRsp] Invalid resource pack output name');
+            $plugin->getLogger()->critical('[ResourcePackManager] Invalid resource pack output name');
             $plugin->getServer()->getPluginManager()->disablePlugin($plugin);
             return null;
         }
@@ -49,13 +49,13 @@ final class libRegRsp {
 
         if (!is_dir($dataFolder)) {
             if (!@mkdir($dataFolder, 0755, true) && !is_dir($dataFolder)) {
-                $plugin->getLogger()->critical("[libRegRsp] Failed to create data folder: {$dataFolder}");
+                $plugin->getLogger()->critical("[ResourcePackManager] Failed to create data folder: {$dataFolder}");
                 $plugin->getServer()->getPluginManager()->disablePlugin($plugin);
                 return null;
             }
         }
         if (!is_writable($dataFolder)) {
-            $plugin->getLogger()->critical("[libRegRsp] Data folder not writable: {$dataFolder}");
+            $plugin->getLogger()->critical("[ResourcePackManager] Data folder not writable: {$dataFolder}");
             $plugin->getServer()->getPluginManager()->disablePlugin($plugin);
             return null;
         }
@@ -66,7 +66,7 @@ final class libRegRsp {
         $zip = new ZipArchive();
         $openResult = $zip->open($temporaryPath, ZipArchive::CREATE | ZipArchive::OVERWRITE);
         if ($openResult !== true) {
-            $plugin->getLogger()->critical("[libRegRsp] ZipArchive::open() failed (code {$openResult}) on {$temporaryPath}");
+            $plugin->getLogger()->critical("[ResourcePackManager] ZipArchive::open() failed (code {$openResult}) on {$temporaryPath}");
             $plugin->getServer()->getPluginManager()->disablePlugin($plugin);
             return null;
         }
@@ -97,14 +97,14 @@ final class libRegRsp {
             if ($content === false) {
                 $zip->close();
                 @unlink($temporaryPath);
-                $plugin->getLogger()->critical("[libRegRsp] Could not read resource: {$resourceKey}");
+                $plugin->getLogger()->critical("[ResourcePackManager] Could not read resource: {$resourceKey}");
                 $plugin->getServer()->getPluginManager()->disablePlugin($plugin);
                 return null;
             }
             if (!$zip->addFromString($inPackPath, $content)) {
                 $zip->close();
                 @unlink($temporaryPath);
-                $plugin->getLogger()->critical("[libRegRsp] Could not add resource to pack: {$resourceKey}");
+                $plugin->getLogger()->critical("[ResourcePackManager] Could not add resource to pack: {$resourceKey}");
                 $plugin->getServer()->getPluginManager()->disablePlugin($plugin);
                 return null;
             }
@@ -113,7 +113,7 @@ final class libRegRsp {
 
         if (!$zip->close() || count($entries) === 0) {
             @unlink($temporaryPath);
-            $plugin->getLogger()->critical('[libRegRsp] Resource pack build failed or contained no resources');
+            $plugin->getLogger()->critical('[ResourcePackManager] Resource pack build failed or contained no resources');
             $plugin->getServer()->getPluginManager()->disablePlugin($plugin);
             return null;
         }
@@ -122,7 +122,7 @@ final class libRegRsp {
             new ZippedResourcePack($temporaryPath);
         } catch (\Throwable $error) {
             @unlink($temporaryPath);
-            $plugin->getLogger()->critical('[libRegRsp] Invalid resource pack: ' . $error->getMessage());
+            $plugin->getLogger()->critical('[ResourcePackManager] Invalid resource pack: ' . $error->getMessage());
             $plugin->getServer()->getPluginManager()->disablePlugin($plugin);
             return null;
         }
@@ -132,7 +132,7 @@ final class libRegRsp {
             $backupPath = $zipPath . '.' . bin2hex(random_bytes(8)) . '.bak';
             if (!@rename($zipPath, $backupPath)) {
                 @unlink($temporaryPath);
-                $plugin->getLogger()->critical('[libRegRsp] Could not preserve the previous resource pack');
+                $plugin->getLogger()->critical('[ResourcePackManager] Could not preserve the previous resource pack');
                 $plugin->getServer()->getPluginManager()->disablePlugin($plugin);
                 return null;
             }
@@ -142,7 +142,7 @@ final class libRegRsp {
                 @rename($backupPath, $zipPath);
             }
             @unlink($temporaryPath);
-            $plugin->getLogger()->critical('[libRegRsp] Could not publish the new resource pack');
+            $plugin->getLogger()->critical('[ResourcePackManager] Could not publish the new resource pack');
             $plugin->getServer()->getPluginManager()->disablePlugin($plugin);
             return null;
         }
@@ -151,11 +151,11 @@ final class libRegRsp {
         }
 
         $prettyPath = str_replace('\\', '/', $zipPath);
-        $plugin->getLogger()->debug("[libRegRsp] ZIP entries (" . count($entries) . "):");
+        $plugin->getLogger()->debug("[ResourcePackManager] ZIP entries (" . count($entries) . "):");
         foreach ($entries as $entry) {
-            $plugin->getLogger()->debug("[libRegRsp] \u{2192} " . $entry);
+            $plugin->getLogger()->debug("[ResourcePackManager] \u{2192} " . $entry);
         }
-        $plugin->getLogger()->debug("[libRegRsp] Pack built \u{2192} " . $prettyPath);
+        $plugin->getLogger()->debug("[ResourcePackManager] Pack built \u{2192} " . $prettyPath);
 
         return $zipPath;
     }
@@ -169,7 +169,7 @@ final class libRegRsp {
         try {
             $pack = new ZippedResourcePack($zipPath);
         } catch (\Throwable $e) {
-            $plugin->getLogger()->error("[libRegRsp] Failed to load pack: " . $e->getMessage());
+            $plugin->getLogger()->error("[ResourcePackManager] Failed to load pack: " . $e->getMessage());
             return;
         }
 
@@ -193,7 +193,7 @@ final class libRegRsp {
         $registered[$zipPath] = true;
         self::$registeredPaths[$plugin] = $registered;
 
-        $plugin->getLogger()->debug("[libRegRsp] Registered pack UUID=" . $pack->getPackId());
+        $plugin->getLogger()->debug("[ResourcePackManager] Registered pack UUID=" . $pack->getPackId());
     }
 
     /** Remove our pack and delete the ZIP. */
@@ -217,7 +217,7 @@ final class libRegRsp {
         @unlink($zipPath);
         unset($registered[$zipPath]);
         self::$registeredPaths[$plugin] = $registered;
-        $plugin->getLogger()->debug("[libRegRsp] Unregistered pack.");
+        $plugin->getLogger()->debug("[ResourcePackManager] Unregistered pack.");
     }
 
     /** Convenience: build + register in one call. */
@@ -238,7 +238,7 @@ final class libRegRsp {
         if (!self::supportsRuntimeForceRequirement($manager) && $manager->resourcePacksRequired() !== $forceRequired) {
             $expected = $forceRequired ? 'true' : 'false';
             $plugin->getLogger()->error(
-                '[libRegRsp] This Axolotl-PM API cannot change force_resources after startup. ' .
+                '[ResourcePackManager] This Axolotl-PM API cannot change force_resources after startup. ' .
                 "Set force_resources: $expected in resource_packs/resource_packs.yml before starting the server."
             );
             $plugin->getServer()->getPluginManager()->disablePlugin($plugin);

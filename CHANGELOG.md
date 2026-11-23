@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Rename the virion, PHP namespace and public class to `ResourcePackManager`.
+- Rename the Composer package to `axolotlbucketlabs/resource-pack-manager`.
+- Move project branding and author metadata to AxolotlBucketLabs.
+- Require consumers on 1.x to update the virion, Composer package and PHP import before rebuilding their PHAR.
+
 ## 1.0.6 - 2026-10-14
 
 - Keep plugin API 5.0.0 support when the server-wide `force_resources` setting already matches the requested value.

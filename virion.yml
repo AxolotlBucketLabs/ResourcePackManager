@@ -1,8 +1,8 @@
---- # libRegRsp virion metadata
-name: libRegRsp
-version: 1.0.6
-antigen: NhanAZ\libRegRsp
+--- # ResourcePackManager virion metadata
+name: ResourcePackManager
+version: 2.0.0
+antigen: AxolotlBucketLabs\ResourcePackManager
 api: [5.0.0]
-authors: ["NhanAZ", "jasonwynn10"]
+authors: ["AxolotlBucketLabs", "jasonwynn10"]
 description: Resource pack compiler and registrar for Axolotl-PM plugins
 ...
