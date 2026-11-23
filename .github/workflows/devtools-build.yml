@@ -9,10 +9,10 @@ permissions:
 
 jobs:
   build:
-    uses: AxolotlBucketLabs/DevTools/.github/workflows/build-plugin.yml@latest
+    uses: AxolotlBucketLabs/DevTools/.github/workflows/build-plugin.yml@c2eb715205a9dcb485a4ecabd17512f32f24d5d7 # DevTools v4.1.1
     with:
       type: virion
-      phpstan: off
+      phpstan: max
       php-version: '8.4'
       pm-version-major: '5'
       artifact-name: ResourcePackManager-virion-${{ github.sha }}

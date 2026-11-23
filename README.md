@@ -4,16 +4,16 @@ Resource pack compiler and registrar for Axolotl-PM plugins
 
 [![CI](https://github.com/AxolotlBucketLabs/ResourcePackManager/actions/workflows/ci.yml/badge.svg)](https://github.com/AxolotlBucketLabs/ResourcePackManager/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/AxolotlBucketLabs/ResourcePackManager)](https://github.com/AxolotlBucketLabs/ResourcePackManager/releases/latest)
-[![License](https://img.shields.io/github/license/AxolotlBucketLabs/ResourcePackManager)](https://github.com/AxolotlBucketLabs/ResourcePackManager/blob/master/LICENSE)
+[![License](https://img.shields.io/github/license/AxolotlBucketLabs/ResourcePackManager)](https://github.com/AxolotlBucketLabs/ResourcePackManager/blob/main/LICENSE)
 [![Discord](https://img.shields.io/discord/1568295845374206052?label=Discord&logo=discord&logoColor=white&color=5865F2)](https://discord.gg/Pk4FrNvHnM)
 
 
 ## Requirements
 
 - Axolotl-PM with plugin API 5.0.0. The exact development revision is recorded in `composer.lock` and the [CI workflow](.github/workflows/ci.yml).
-- PHP 8.1 or later with the `zip` extension.
+- PHP 8.1 or later with the `zip` extension. CI validates on PHP 8.4.
 - A valid Bedrock resource pack manifest in the selected resource folder.
-- [DevTools](https://github.com/AxolotlBucketLabs/DevTools) for building a consumer PHAR. The consumer workflow uses the maintained DevTools latest channel.
+- [DevTools](https://github.com/AxolotlBucketLabs/DevTools) for building a consumer PHAR. The consumer workflow is pinned to DevTools 4.1.1.
 
 ## Installation
 
