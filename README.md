@@ -11,13 +11,13 @@ Resource pack compiler and registrar for Axolotl-PM plugins
 ## Requirements
 
 - Axolotl-PM with plugin API 5.0.0. The exact development revision is recorded in `composer.lock` and the [CI workflow](.github/workflows/ci.yml).
-- PHP 8.4 or later with the `zip` extension.
+- PHP 8.4 with the `zip` extension.
 - A valid Bedrock resource pack manifest in the selected resource folder.
-- [DevTools](https://github.com/AxolotlBucketLabs/DevTools) for building a consumer PHAR. The consumer workflow is pinned to DevTools 4.1.1.
+- [DevTools](https://github.com/AxolotlBucketLabs/DevTools) for building a consumer PHAR. The consumer workflow is pinned to DevTools 4.1.3.
 
 ## Installation
 
-Place a checkout of this virion at `virions/ResourcePackManager` next to your plugin project. Add a compatible declaration to its `devtools.yml`.
+Check out the published virion into your plugin's `virions/ResourcePackManager` directory. Pin the same release in `devtools.yml`.
 
 ```yaml
 virions:
@@ -25,7 +25,7 @@ virions:
     version: ^2.0.0
 ```
 
-Build a standalone consumer PHAR with DevTools after copying the library's `virion.yml`, `src/` and `LICENSE` into that directory. The PHP source is shaded into the consumer PHAR. The consumer must include its own resource pack files. A Composer consumer can depend on `axolotlbucketlabs/resource-pack-manager` when it supplies the Axolotl-PM API and resource files.
+For local development, run `git clone --branch v2.0.0 https://github.com/AxolotlBucketLabs/ResourcePackManager virions/ResourcePackManager`. CI should check out the same release or its full commit SHA at that path. DevTools shades the virion into the consumer PHAR. Keep the consumer's pack source files under its own `resources/` directory.
 
 ## Usage
 
@@ -47,6 +47,8 @@ final class MyPlugin extends PluginBase{
 ```
 
 For a different resource folder, pass it as the second argument to `compileAndRegister()`. The third argument sets the output name without an extension. The output name must be a safe single file name. The fourth argument controls whether players must accept the resource pack, and defaults to `true`.
+
+Use `compile()` when a resource pack should be offered to selected players instead of added to the server-wide stack. Wrap the returned path in `ZippedResourcePack` and pass it to Axolotl-PM's resource pack offer event. `compile()` does not register or offer the pack.
 
 ## API
 
