@@ -25,7 +25,14 @@ virions:
     version: ^2.1.0
 ```
 
-For local development, clone the repository and check out the same full commit SHA used by the consumer's workflow. Until a `v2.1.0` release is published, the new API is available from the public source revision recorded by those workflows. DevTools shades the virion into the consumer PHAR. Keep the consumer's pack source files under its own `resources/` directory.
+For local development, use the public `2.1.0` source revision until a tagged release is available:
+
+```sh
+git clone https://github.com/AxolotlBucketLabs/ResourcePackManager virions/ResourcePackManager
+git -C virions/ResourcePackManager checkout b8e065754b92e6a98c2db7ce9a3d3182e6fce7c0
+```
+
+DevTools shades the virion into the consumer PHAR. Keep the consumer's pack source files under its own `resources/` directory.
 
 ## Usage
 
