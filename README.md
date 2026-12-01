@@ -37,7 +37,9 @@ use pocketmine\plugin\PluginBase;
 
 final class MyPlugin extends PluginBase{
     protected function onEnable() : void{
-        ResourcePackManager::compileAndRegister($this);
+        if(!ResourcePackManager::compileAndRegister($this)){
+            return;
+        }
     }
 
     protected function onDisable() : void{
@@ -55,11 +57,13 @@ Use `compile()` when a resource pack should be offered to selected players inste
 | Method | Result |
 |---|---|
 | `compile(PluginBase $plugin, ?string $packFolder = null, ?string $zipFileName = null): ?string` | Returns the built pack path or `null` on failure. |
-| `register(PluginBase $plugin, ?string $zipPath = null, bool $forceRequired = true): void` | Adds a valid pack to the server stack. |
+| `register(PluginBase $plugin, ?string $zipPath = null, bool $forceRequired = true): bool` | Returns `true` when the pack is registered or identical content is already active. Conflicting UUID content returns `false` and disables the plugin. |
 | `unregister(PluginBase $plugin, ?string $zipPath = null): void` | Removes a pack registered by the current process and deletes its generated file. |
-| `compileAndRegister(PluginBase $plugin, ?string $packFolder = null, ?string $zipFileName = null, bool $forceRequired = true): void` | Compiles and registers a pack. |
+| `compileAndRegister(PluginBase $plugin, ?string $packFolder = null, ?string $zipFileName = null, bool $forceRequired = true): bool` | Returns whether the pack is registered or identical content is already active. It clears a stale encryption key for the generated pack UUID because compiled packs are unencrypted. |
 
-`compile()` disables the owning plugin if the data directory is unusable, the output name is unsafe, a resource cannot be read, or the generated pack is invalid. If a previous pack file exists, a failed replacement keeps it for recovery. `register()` sets Axolotl-PM's server-wide resource pack requirement to the supplied `forceRequired` value when the runtime exposes that API. On older API builds without a runtime setter, the existing `force_resources` value in `resource_packs/resource_packs.yml` must already match `forceRequired`; otherwise ResourcePackManager logs the required configuration and disables the plugin before compiling or changing the resource stack. Coordinate that server-wide setting with other plugins that manage resource packs.
+`compile()` disables the owning plugin if the data folder is unusable, the output name is unsafe, a resource cannot be read, or the generated pack is invalid. If a previous pack file exists, a failed replacement keeps it for recovery. `register()` sets Axolotl-PM's server-wide resource pack requirement to the supplied `forceRequired` value when the runtime exposes that API. On older API builds without a runtime setter, the existing `force_resources` value in `resource_packs/resource_packs.yml` must already match `forceRequired`; otherwise ResourcePackManager logs the required configuration and disables the plugin before compiling or changing the resource stack. Coordinate that server-wide setting with other plugins that manage resource packs. When `compileAndRegister()` adds or replaces its generated pack, it clears an old encryption key for that UUID because the generated pack is unencrypted. If it reuses identical content registered from another path, it preserves that pack's encryption setting. `register()` leaves pack encryption settings unchanged.
+
+Resource pack UUIDs must identify one version and one content hash across the server stack. Registering the same UUID with different content disables the registering plugin instead of replacing another plugin's pack. Identical packs are shared without adding duplicate entries. Re-registering the same generated path replaces that path's previous pack.
 
 ## Development and testing
 
@@ -67,7 +71,7 @@ Run `composer install --no-scripts --no-plugins`, `composer validate --strict`, 
 
 ## Migration
 
-For migration from 1.x, change the DevTools virion name to `ResourcePackManager` and its version to `^2.0.0`. Composer consumers should switch to `axolotlbucketlabs/resource-pack-manager` and update the PHP import to `AxolotlBucketLabs\ResourcePackManager\ResourcePackManager`. Rebuild consumer PHARs after these changes. The `compile()`, `register()`, and `unregister()` method signatures and resource folder layouts remain unchanged. On runtimes without the resource requirement setter, configure `force_resources` in `resource_packs/resource_packs.yml` to match the consumer's `forceRequired` value before starting the server.
+For migration from 1.x, change the DevTools virion name to `ResourcePackManager` and its version to `^2.0.0`. Composer consumers should switch to `axolotlbucketlabs/resource-pack-manager` and update the PHP import to `AxolotlBucketLabs\ResourcePackManager\ResourcePackManager`. Rebuild consumer PHARs after these changes. `register()` and `compileAndRegister()` now return `bool`. Check the result before registering content that depends on the pack. Resource folder layouts are unchanged. On runtimes without the resource requirement setter, configure `force_resources` in `resource_packs/resource_packs.yml` to match the consumer's `forceRequired` value before starting the server.
 
 ## License, credits and support
 

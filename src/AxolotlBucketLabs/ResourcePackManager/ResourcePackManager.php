@@ -13,9 +13,11 @@ use function file_get_contents;
 use function is_dir;
 use function is_file;
 use function is_writable;
+use function hash_equals;
 use function rtrim;
 use function str_replace;
 use function str_starts_with;
+use function strcasecmp;
 use function strlen;
 use function substr;
 use function unlink;
@@ -161,26 +163,61 @@ final class ResourcePackManager {
     }
 
     /** Register the pack on top of the stack (public API only). */
-    public static function register(PluginBase $plugin, ?string $zipPath = null, bool $forceRequired = true): void {
+    public static function register(PluginBase $plugin, ?string $zipPath = null, bool $forceRequired = true): bool {
         if (!self::assertForceRequiredConfigCompatible($plugin, $forceRequired)) {
-            return;
+            return false;
         }
-        $zipPath ??= self::defaultZipPath($plugin);
+        return self::registerPack($plugin, $zipPath ?? self::defaultZipPath($plugin), $forceRequired, clearEncryptionKey: false);
+    }
+
+    private static function registerPack(PluginBase $plugin, string $zipPath, bool $forceRequired, bool $clearEncryptionKey): bool {
         try {
             $pack = new ZippedResourcePack($zipPath);
         } catch (\Throwable $e) {
             $plugin->getLogger()->error("[ResourcePackManager] Failed to load pack: " . $e->getMessage());
-            return;
+            return false;
         }
 
         $manager = $plugin->getServer()->getResourcePackManager();
         $stack = $manager->getResourceStack();
+        $identicalPackAlreadyLoaded = false;
+        $samePathAlreadyLoaded = false;
 
         foreach ($stack as $key => $existing) {
-            if ($existing instanceof ZippedResourcePack &&
-                ($existing->getPackId() === $pack->getPackId() || $existing->getPath() === $pack->getPath())) {
-                unset($stack[$key]); // remove duplicates so we can reinsert on top
+            if (!$existing instanceof ZippedResourcePack) {
+                continue;
             }
+            $samePath = $existing->getPath() === $zipPath;
+            $sameId = strcasecmp($existing->getPackId(), $pack->getPackId()) === 0;
+            if (!$samePath && !$sameId) {
+                continue;
+            }
+            if ($samePath) {
+                unset($stack[$key]);
+                $samePathAlreadyLoaded = true;
+                continue;
+            }
+            if ($existing->getPackVersion() === $pack->getPackVersion() && hash_equals($existing->getSha256(), $pack->getSha256())) {
+                $identicalPackAlreadyLoaded = true;
+                continue;
+            }
+            $plugin->getLogger()->critical("[ResourcePackManager] Resource pack UUID " . $pack->getPackId() . " is already registered with different content");
+            $plugin->getServer()->getPluginManager()->disablePlugin($plugin);
+            return false;
+        }
+        if ($identicalPackAlreadyLoaded) {
+            if ($samePathAlreadyLoaded) {
+                $manager->setResourceStack(array_values($stack));
+            }
+            if ($clearEncryptionKey && $samePathAlreadyLoaded) {
+                $manager->setPackEncryptionKey($pack->getPackId(), null);
+            }
+            if (self::supportsRuntimeForceRequirement($manager)) {
+                $manager->setResourcePacksRequired($forceRequired);
+            }
+            self::trackRegisteredPath($plugin, $zipPath);
+            $plugin->getLogger()->debug("[ResourcePackManager] An identical pack UUID and content are already registered");
+            return true;
         }
 
         array_unshift($stack, $pack);
@@ -188,12 +225,13 @@ final class ResourcePackManager {
         if (self::supportsRuntimeForceRequirement($manager)) {
             $manager->setResourcePacksRequired($forceRequired);
         }
-        self::$registeredPaths ??= new WeakMap();
-        $registered = self::$registeredPaths[$plugin] ?? [];
-        $registered[$zipPath] = true;
-        self::$registeredPaths[$plugin] = $registered;
+        if ($clearEncryptionKey) {
+            $manager->setPackEncryptionKey($pack->getPackId(), null);
+        }
+        self::trackRegisteredPath($plugin, $zipPath);
 
         $plugin->getLogger()->debug("[ResourcePackManager] Registered pack UUID=" . $pack->getPackId());
+        return true;
     }
 
     /** Remove our pack and delete the ZIP. */
@@ -221,15 +259,15 @@ final class ResourcePackManager {
     }
 
     /** Convenience: build + register in one call. */
-    public static function compileAndRegister(PluginBase $plugin, ?string $packFolder = null, ?string $zipFileName = null, bool $forceRequired = true): void {
+    public static function compileAndRegister(PluginBase $plugin, ?string $packFolder = null, ?string $zipFileName = null, bool $forceRequired = true): bool {
         if (!self::assertForceRequiredConfigCompatible($plugin, $forceRequired)) {
-            return;
+            return false;
         }
         $zipPath = self::compile($plugin, $packFolder, $zipFileName);
         if ($zipPath === null) {
-            return;
+            return false;
         }
-        self::register($plugin, $zipPath, $forceRequired);
+        return self::registerPack($plugin, $zipPath, $forceRequired, clearEncryptionKey: true);
     }
 
     /** Disable the plugin before compiling or changing the stack if this API cannot apply the requested setting. */
@@ -254,5 +292,12 @@ final class ResourcePackManager {
 
     private static function defaultZipPath(PluginBase $plugin): string {
         return rtrim($plugin->getDataFolder(), "/\\") . DIRECTORY_SEPARATOR . $plugin->getName() . '.mcpack';
+    }
+
+    private static function trackRegisteredPath(PluginBase $plugin, string $zipPath): void {
+        self::$registeredPaths ??= new WeakMap();
+        $registered = self::$registeredPaths[$plugin] ?? [];
+        $registered[$zipPath] = true;
+        self::$registeredPaths[$plugin] = $registered;
     }
 }
