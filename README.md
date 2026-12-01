@@ -17,15 +17,15 @@ Resource pack compiler and registrar for Axolotl-PM plugins
 
 ## Installation
 
-Check out the published virion into your plugin's `virions/ResourcePackManager` directory. Pin the same release in `devtools.yml`.
+Check out ResourcePackManager into your plugin's `virions/ResourcePackManager` directory. Pin the same source revision in CI and local builds.
 
 ```yaml
 virions:
   - name: ResourcePackManager
-    version: ^2.0.0
+    version: ^2.1.0
 ```
 
-For local development, run `git clone --branch v2.0.0 https://github.com/AxolotlBucketLabs/ResourcePackManager virions/ResourcePackManager`. CI should check out the same release or its full commit SHA at that path. DevTools shades the virion into the consumer PHAR. Keep the consumer's pack source files under its own `resources/` directory.
+For local development, clone the repository and check out the same full commit SHA used by the consumer's workflow. Until a `v2.1.0` release is published, the new API is available from the public source revision recorded by those workflows. DevTools shades the virion into the consumer PHAR. Keep the consumer's pack source files under its own `resources/` directory.
 
 ## Usage
 
@@ -71,7 +71,7 @@ Run `composer install --no-scripts --no-plugins`, `composer validate --strict`, 
 
 ## Migration
 
-For migration from 1.x, change the DevTools virion name to `ResourcePackManager` and its version to `^2.0.0`. Composer consumers should switch to `axolotlbucketlabs/resource-pack-manager` and update the PHP import to `AxolotlBucketLabs\ResourcePackManager\ResourcePackManager`. Rebuild consumer PHARs after these changes. `register()` and `compileAndRegister()` now return `bool`. Check the result before registering content that depends on the pack. Resource folder layouts are unchanged. On runtimes without the resource requirement setter, configure `force_resources` in `resource_packs/resource_packs.yml` to match the consumer's `forceRequired` value before starting the server.
+For migration from 1.x or 2.0.x, change the DevTools virion constraint to `^2.1.0`. Composer consumers should switch to `axolotlbucketlabs/resource-pack-manager` and update the PHP import to `AxolotlBucketLabs\ResourcePackManager\ResourcePackManager`. Rebuild consumer PHARs after these changes. `register()` and `compileAndRegister()` return `bool`. Check the result before registering content that depends on the pack. Resource folder layouts are unchanged. On runtimes without the resource requirement setter, configure `force_resources` in `resource_packs/resource_packs.yml` to match the consumer's `forceRequired` value before starting the server.
 
 ## License, credits and support
 

@@ -1,6 +1,6 @@
 --- # ResourcePackManager virion metadata
 name: ResourcePackManager
-version: 2.0.0
+version: 2.1.0
 antigen: AxolotlBucketLabs\ResourcePackManager
 api: [5.0.0]
 authors: ["AxolotlBucketLabs", "jasonwynn10"]
