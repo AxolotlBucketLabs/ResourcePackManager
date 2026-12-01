@@ -162,7 +162,10 @@ final class ResourcePackManager {
         return $zipPath;
     }
 
-    /** Register the pack on top of the stack (public API only). */
+    /**
+     * Register the pack on top of the stack.
+     * @return bool True when the pack is active or identical content is already registered. False when registration fails.
+     */
     public static function register(PluginBase $plugin, ?string $zipPath = null, bool $forceRequired = true): bool {
         if (!self::assertForceRequiredConfigCompatible($plugin, $forceRequired)) {
             return false;
@@ -258,7 +261,11 @@ final class ResourcePackManager {
         $plugin->getLogger()->debug("[ResourcePackManager] Unregistered pack.");
     }
 
-    /** Convenience: build + register in one call. */
+    /**
+     * Build the plugin resource pack and register it in one call.
+     * Callers must stop pack-dependent initialization when this returns false.
+     * @return bool True when the pack is active or identical content is already registered. False when compilation or registration fails.
+     */
     public static function compileAndRegister(PluginBase $plugin, ?string $packFolder = null, ?string $zipFileName = null, bool $forceRequired = true): bool {
         if (!self::assertForceRequiredConfigCompatible($plugin, $forceRequired)) {
             return false;

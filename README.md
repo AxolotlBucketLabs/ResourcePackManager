@@ -40,12 +40,13 @@ Store pack files under `resources/MyPlugin/`, including `manifest.json` at the f
 
 ```php
 use AxolotlBucketLabs\ResourcePackManager\ResourcePackManager;
+use pocketmine\plugin\DisablePluginException;
 use pocketmine\plugin\PluginBase;
 
 final class MyPlugin extends PluginBase{
     protected function onEnable() : void{
         if(!ResourcePackManager::compileAndRegister($this)){
-            return;
+            throw new DisablePluginException();
         }
     }
 
@@ -78,7 +79,7 @@ Run `composer install --no-scripts --no-plugins`, `composer validate --strict`, 
 
 ## Migration
 
-For migration from 1.x or 2.0.x, change the DevTools virion constraint to `^2.1.0`. Composer consumers should switch to `axolotlbucketlabs/resource-pack-manager` and update the PHP import to `AxolotlBucketLabs\ResourcePackManager\ResourcePackManager`. Rebuild consumer PHARs after these changes. `register()` and `compileAndRegister()` return `bool`. Check the result before registering content that depends on the pack. Resource folder layouts are unchanged. On runtimes without the resource requirement setter, configure `force_resources` in `resource_packs/resource_packs.yml` to match the consumer's `forceRequired` value before starting the server.
+For migration from 1.x or 2.0.x, change the DevTools virion constraint to `^2.1.0`. Composer consumers should switch to `axolotlbucketlabs/resource-pack-manager` and update the PHP import to `AxolotlBucketLabs\ResourcePackManager\ResourcePackManager`. Rebuild consumer PHARs after these changes. `register()` and `compileAndRegister()` return `bool`. In `onEnable()`, throw `DisablePluginException` when either method returns `false` so Axolotl-MP stops initialization before pack-dependent content or listeners are registered. Resource folder layouts are unchanged. On runtimes without the resource requirement setter, configure `force_resources` in `resource_packs/resource_packs.yml` to match the consumer's `forceRequired` value before starting the server.
 
 ## License, credits and support
 
